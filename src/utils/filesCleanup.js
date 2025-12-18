@@ -14,6 +14,19 @@ const deleteOneFile = (filePath) => {
     }
 };
 
+
+//Funcion para eliminar archivos subidos por multer (req.file  o req.files)
+const cleanUploadsFiles = (req) => {
+    if(req.files){
+        deleteOneFile(req.file.path);
+    }
+    if(req.file && Array.isArray(req.file)){
+        req.files.forEach(file => deleteOneFile(file.path));
+    }
+}
+
+
 module.exports = {
-    deleteOneFile
+    deleteOneFile,
+    cleanUploadsFiles
 };

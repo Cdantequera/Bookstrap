@@ -1,6 +1,6 @@
 const User = require("../models/User");
 
-const getAllUsers = async (req, res) => {
+const getAllUsers = async (req, res, next) => {
   try {
     const users = await User.find().select("-password");
     if (users.length === 0) {
@@ -19,15 +19,11 @@ const getAllUsers = async (req, res) => {
     }); 
     
   } catch (error) {
-    console.log(error);
-    return res.status(500).json({
-      ok: false,
-      message: error.message
-    });
+    next(error);
   }
 }
 
-const register = async (req, res) => {
+const register = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
 
@@ -51,16 +47,12 @@ const register = async (req, res) => {
     });
 
   } catch (error) {
-    console.log(error);
-    return res.status(500).json({
-      ok: false,
-      message: error.message
-    });
+    next(error);
   }
 }
 
 
-const login = async (req, res) => {
+const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
     
@@ -69,11 +61,11 @@ const login = async (req, res) => {
         message: "Login funcionando (falta lógica de JWT)"
     });
   } catch (error) {
-    return res.status(500).json({ ok: false, message: error.message });
+    next(error);
   }
 }
 
-const deleteUser = async (req, res) => {
+const deleteUser = async (req, res, next) => {
   try {
     const { id } = req.params;
     const user = await User.findByIdAndDelete(id);
@@ -89,12 +81,11 @@ const deleteUser = async (req, res) => {
     });
 
   } catch (error) {
-    console.log(error);
-    return res.status(500).json({ ok: false, message: error.message });
+    next(error);
   }
 }
 
-const changeUserRole = async (req, res) => {
+const changeUserRole = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { role } = req.body;
@@ -107,8 +98,7 @@ const changeUserRole = async (req, res) => {
     });
 
   } catch (error) {
-    console.log(error);
-    return res.status(500).json({ ok: false, message: error.message });
+    next(error);
   }
 }
 

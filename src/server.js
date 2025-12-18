@@ -10,7 +10,7 @@ const userRoutes = require("./routes/user.routes");
 const cartRoutes = require("./routes/cart.routes");       
 const favoritesRoutes = require("./routes/favorites.routes"); 
 const connectDB = require("./config/database");
-
+const errorHandler = require("./middlewares/errorHandler");
 const app = express();
 
 // --- CONEXION A LA BASE DE DATOS ---
@@ -31,6 +31,13 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/cart", cartRoutes);           
 app.use("/api/v1/favorites", favoritesRoutes); 
 
+//middleware para manejar errores
+app.use(errorHandler);
+
+
+
+
+//puerto
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
     console.log(`servidor corriendo en http://localhost:${port}`);
