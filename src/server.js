@@ -1,7 +1,8 @@
 const express = require("express");
 require("dotenv").config();
 const morgan = require("morgan");
-const path = require("path"); // <-- AGREGADO
+const path = require("path"); 
+const cookieParser = require("cookie-parser");
 
 // --- IMPORTAMOS LAS RUTAS ---
 const productRoutes = require("./routes/product.routes");
@@ -19,7 +20,7 @@ connectDB();
 // MIDDLEWARES
 app.use(morgan("dev"));
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 // Servir archivos estáticos
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));

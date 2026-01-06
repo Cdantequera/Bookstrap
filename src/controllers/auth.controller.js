@@ -1,6 +1,13 @@
 const User = require("../models/User");
 const fs = require("fs").promises; 
-const { sendVerificationEmail } = require("../utils/emailService"); // Asegúrate que la ruta sea correcta
+const { sendVerificationEmail } = require("../utils/emailService"); 
+const jwt = require("jsonwebtoken");
+
+//funcion auxiliar para poder generar el token
+const generateToken = id => {
+  return jwt.sign({id}, process.env.JWT_SECRET, 
+    { expiresIn: "1h" });
+}
 
 const getAllUsers = async (req, res, next) => {
   try {
@@ -145,10 +152,35 @@ const login = async (req, res, next) => {
   try {
     // Aquí deberías implementar la lógica real de login con JWT
     const { email, password } = req.body;
+    const user = await User.findOne({email});
+
+    // aca vamos a trabajar con el cookie  y la logica de jwt
+    
+
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Usuario no encontrado"
+      });
+    }
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch) {
+      return res.status(400).json({
+        success: false,
+        message: "Contraseña incorrecta"
+      });
+    }
     
     return res.status(200).json({
         ok: true,
-        message: "Login funcionando (falta lógica de JWT)"
+        message: "Login Exitoso",
+        user:{
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+        }
     });
   } catch (error) {
     next(error);

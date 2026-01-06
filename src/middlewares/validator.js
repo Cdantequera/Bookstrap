@@ -76,11 +76,22 @@ const validateRegister = [
 
 const validateLogin = [
     body("email")
-        .isEmail().withMessage("El email debe ser válido")
-        .notEmpty().withMessage("El email es obligatorio")
-        .normalizeEmail(),
+        .notEmpty()
+        .withMessage("El email es requerido")
+        .isEmail()
+        .withMessage("El email debe ser valido")
+        .normalizeEmail()
+        .custom(async (email) => {
+            const user = await User.findOne({ email });
+            if (!user) {
+                throw new Error("Credenciales invalidas");
+            }
+        }),
+
     body("password")
-        .notEmpty().withMessage("El password es obligatorio"),
+        .notEmpty().withMessage("El password es obligatorio")
+        .isLength({ min: 6 }).withMessage("El password debe tener al menos 6 caracteres"),
+
     handleValidationErrors
 ];
 
