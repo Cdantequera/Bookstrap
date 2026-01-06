@@ -1,4 +1,6 @@
 const User = require("../models/User");
+const fs = require("fs").promises; 
+const { sendVerificationEmail } = require("../utils/emailService"); // Asegúrate que la ruta sea correcta
 
 const getAllUsers = async (req, res, next) => {
   try {
@@ -17,7 +19,6 @@ const getAllUsers = async (req, res, next) => {
         users
       }
     }); 
-    
   } catch (error) {
     next(error);
   }
@@ -25,18 +26,36 @@ const getAllUsers = async (req, res, next) => {
 
 const register = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, surname } = req.body;
 
-    const newUser = await User.create({
+    // 1. Preparamos los datos del usuario
+    const userData = {
         name,
         email,
-        password, 
-        profilePic: req.file ? req.file.filename : null
-    });
+        password,
+        surname
+        // No agregamos profilePic aquí todavía para evitar que sea null
+    };
 
-    return res.status(201).json({
+    // Si existe el archivo, entonces sí agregamos la propiedad
+    if (req.file) {
+        userData.profilePic = req.file.filename;
+    }
+    // Si NO existe req.file, no agregamos la propiedad y Mongoose usará el 'default' definido en tu Schema.
+
+    const newUser = await User.create(userData);
+
+    // 2. Generar código y guardar
+    const code = newUser.generateVerificationCode();
+    await newUser.save();
+
+    // 3. Intentar enviar el email
+    try {
+      await sendVerificationEmail(email, name, code);
+      
+      return res.status(201).json({
         ok: true,
-        message: "Usuario registrado con éxito",
+        message: "Usuario registrado con éxito. Por favor verifica tu email.",
         user:{
           id: newUser._id,
           name: newUser.name,
@@ -44,16 +63,87 @@ const register = async (req, res, next) => {
           role: newUser.role,
           photo: newUser.profilePic
         }
-    });
+      });
+
+    } catch (emailError) {
+      // SI EL EMAIL FALLA:
+      
+      // A. Borramos el usuario de la DB
+      await User.findByIdAndDelete(newUser._id);
+      
+      // B. Borramos la imagen subida (si existe)
+      if(req.file){
+        await fs.unlink(req.file.path).catch(err => console.error("Error borrando archivo:", err)); 
+      }
+
+      // C. Devolvemos el error
+      return res.status(500).json({
+        ok: false,
+        message: "Error al enviar el email de verificación. El usuario no fue creado. Verifica que el email sea real.",
+        error: emailError.message
+      });
+    }
 
   } catch (error) {
+    // Si falla algo ANTES de enviar el email
+    if(req.file){
+        await fs.unlink(req.file.path).catch(err => console.error("Error borrando archivo:", err));
+    }
     next(error);
   }
 }
 
+const verifyEmail = async (req, res, next) => {
+  try {
+    const { email, code } = req.body;
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Usuario no encontrado"
+      });
+    }
+    if (user.verifiedEmail) {
+      return res.status(400).json({
+        success: false,
+        message: "Usuario ya verificado"
+      });
+    }
+
+    //verificar el codigo y su expiracion
+    if (user.verificationCode !== code) {
+      return res.status(400).json({
+        success: false,
+        message: "Código de verificación incorrecto"
+      });
+    }
+ 
+    if (new Date() > user.codeExpiration) {
+      return res.status(400).json({
+        success: false,
+        message: "Código de verificación expiro"
+      });
+    }
+    //marcar el email como verificado
+    user.verifiedEmail = true;
+    user.verificationCode = null;
+    user.codeExpiration = null;
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Email verificado exitosamente. Ahora podes iniciar sesión",
+    });
+    
+
+ } catch (error) {
+    next(error);
+  }
+};
 
 const login = async (req, res, next) => {
   try {
+    // Aquí deberías implementar la lógica real de login con JWT
     const { email, password } = req.body;
     
     return res.status(200).json({
@@ -102,11 +192,11 @@ const changeUserRole = async (req, res, next) => {
   }
 }
 
-
 module.exports = {
     getAllUsers,
     register,
     login,
     deleteUser,
-    changeUserRole
+    changeUserRole,
+    verifyEmail
 };

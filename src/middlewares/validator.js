@@ -41,13 +41,26 @@ const handleValidationErrorsWhitFiles = (req, res, next) => {
 
 const validateRegister = [
     body("name")
-        .notEmpty().withMessage("El nombre es obligatorio")
-        .isLength({ min: 3 }).withMessage("El nombre debe tener al menos 3 caracteres")
-        .isString().withMessage("El nombre debe ser un string")
+        .notEmpty()
+        .withMessage("El nombre es obligatorio")
+        .isLength({ min: 3 })
+        .withMessage("El nombre debe tener al menos 3 caracteres")
+        .isString()
+        .withMessage("El nombre debe ser un string")
+        .trim(),
+    body("surname")
+        .notEmpty()
+        .withMessage("El apellido es obligatorio")
+        .isLength({ min: 3 })
+        .withMessage("El apellido debe tener al menos 3 caracteres")
+        .isString()
+        .withMessage("El apellido debe ser un string")
         .trim(),
     body("email")
-        .notEmpty().withMessage("El email es obligatorio")
-        .isEmail().withMessage("El email debe ser valido")
+        .notEmpty()
+        .withMessage("El email es obligatorio")
+        .isEmail()
+        .withMessage("El email debe ser valido")
         .normalizeEmail()
         .custom(async (email) => {
             const user = await User.findOne({ email });
@@ -110,10 +123,29 @@ const validateSuperAdmin = [
 
     handleValidationErrors
 ];
+
+const validateVerifyEmail = [
+    body("email")
+    .isEmail().withMessage("Email invalido")
+    .normalizeEmail()
+    .custom(async (email) => {
+            const user = await User.findOne({ email });
+            if (!user) {
+                throw new Error("Usuario no encontrado");
+            }
+            return true;
+        }),
+    body("code")
+        .notEmpty().withMessage("El codigo es obligatorio")
+        .isLength({ min: 6 }).withMessage("El codigo debe tener al menos 6 caracteres")
+        .isNumeric().withMessage("El codigo debe ser un numero"),
+    handleValidationErrors
+];
 module.exports = {
     validateRegister,
     validateLogin,
     validateUserId,
     validateUpdateRole,
-    validateSuperAdmin
+    validateSuperAdmin,
+    validateVerifyEmail
 };
