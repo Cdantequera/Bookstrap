@@ -13,9 +13,13 @@ const favoritesRoutes = require("./routes/favorites.routes");
 const connectDB = require("./config/database");
 const errorHandler = require("./middlewares/errorHandler");
 const app = express();
+const createSuperAdmin = require("./utils/createSuperAdmin");
 
 // --- CONEXION A LA BASE DE DATOS ---
 connectDB();
+
+// --- CREAR SUPER ADMIN ---
+createSuperAdmin();
 
 // MIDDLEWARES
 app.use(morgan("dev"));
