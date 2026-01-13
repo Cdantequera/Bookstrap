@@ -9,7 +9,7 @@ const {
 
 } = require("../middlewares/validator"); 
 const { uploadProfile } = require("../config/multer");
-const verifyAuth = require("../middlewares/auth");
+const { verifyAuth } = require("../middlewares/auth");
 
 const router = express.Router();
 //Endpoint publicos

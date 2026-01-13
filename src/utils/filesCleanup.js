@@ -25,6 +25,11 @@ const cleanUploadsFiles = (req) => {
     }
 }
 
+//obtener ruta completa del archivo desde nombre 
+const getCompleteRoute = (filename, type =`user`) => {
+    return path.join(__dirname, `../uploads/${type}/${filename}`);
+}
+
 
 module.exports = {
     deleteOneFile,

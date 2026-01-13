@@ -152,11 +152,20 @@ const validateVerifyEmail = [
         .isNumeric().withMessage("El codigo debe ser un numero"),
     handleValidationErrors
 ];
+
+const validateMongoID = [
+    param("id")
+    .isMongoId().withMessage("El id proporcionado no es valido"),
+    handleValidationErrors
+];
+
+
 module.exports = {
     validateRegister,
     validateLogin,
     validateUserId,
     validateUpdateRole,
     validateSuperAdmin,
-    validateVerifyEmail
+    validateVerifyEmail,
+    validateMongoID
 };

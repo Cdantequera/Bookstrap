@@ -40,5 +40,32 @@ const verifyAuth = async (req, res, next) => {
     }
 }
 
-module.exports = verifyAuth;
+//verificar si el usuario es admin o super admin
+
+const verifyAdmin = (req, res, next) => {
+    if(req.user.role !== process.env.ADMIN_ROLE && req.user.role !== process.env.SUPER_ADMIN_ROLE) {
+        return res.status(403).json({
+            ok: false,
+            message: "Acesso denegado. Se requiere ser admin o superadmin"
+        });
+    }
+    next();
+}
+
+//Verificar si el usuario es un super admin
+const verifySuperAdmin = (req, res, next) => {
+    if(req.user.role !== process.env.SUPER_ADMIN_ROLE) {
+        return res.status(403).json({
+            ok: false,
+            message: "Acesso denegado⛔. Se requiere ser super administrador"
+        });
+    }
+    next();
+}
+
+module.exports = {
+    verifyAuth,
+    verifyAdmin,
+    verifySuperAdmin
+};
 

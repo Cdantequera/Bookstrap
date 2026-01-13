@@ -260,45 +260,9 @@ const updateProfilePhoto = async (req, res, next) => {
   }
 }
 
-/* const deleteUser = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    const user = await User.findByIdAndDelete(id);
-    
-    if (!user) {
-      return res.status(404).json({ ok: false, message: "Usuario no encontrado" });
-    }
 
-    return res.status(200).json({
-      ok: true,
-      message: "Usuario eliminado exitosamente",
-      data: user 
-    });
-
-  } catch (error) {
-    next(error);
-  }
-}
-
-const changeUserRole = async (req, res, next) => {
-  try {
-    const { id } = req.params;
-    const { role } = req.body;
-
-    const updatedUser = await User.findByIdAndUpdate(id, { role }, { new: true }).select("-password");
-
-    return res.status(200).json({
-      ok: true,
-      data: updatedUser
-    });
-
-  } catch (error) {
-    next(error);
-  }
-} */
 
 module.exports = {
-    /* getAllUsers, */
     register,
     login,
     logout,
