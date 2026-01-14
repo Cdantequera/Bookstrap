@@ -14,6 +14,18 @@ const deleteOneFile = (filePath) => {
     }
 };
 
+//eliminar multiples archivos 
+const deleteFiles = (filePaths) => {
+    if(!Array.isArray(filePaths)){
+        filePaths = [filePaths];
+    }
+    filePaths.forEach(filePath => {
+        if(filePath){
+            deleteOneFile(filePath);
+        }
+    });
+}
+
 
 //Funcion para eliminar archivos subidos por multer (req.file  o req.files)
 const cleanUploadsFiles = (req) => {
@@ -33,5 +45,6 @@ const getCompleteRoute = (filename, type =`user`) => {
 
 module.exports = {
     deleteOneFile,
-    cleanUploadsFiles
+    cleanUploadsFiles,
+    deleteFiles
 };

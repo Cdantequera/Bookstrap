@@ -23,10 +23,16 @@ const handleValidationErrors = (req, res, next) => {
 
 const handleValidationErrorsWhitFiles = (req, res, next) => {
     const errors = validationResult(req);
+
     if (!errors.isEmpty()) {
         //si hay error y se subio archivo, necesito eliminarlo
         if (req.file) {
             deleteOneFile(req.file.path);
+        }
+
+        //si hay errores y se subieron multiples archivos(fotos de los libors), necesito eliminarlos 
+        if (req.files && Array.isArray(req.files)){
+            deleteFiles(req.files.path);
         }
         return res.status(400).json({
             ok: false,
@@ -160,6 +166,80 @@ const validateMongoID = [
 ];
 
 
+//validacion para crear producto 
+const validateProduct =[
+
+    body(`title`)
+    .notEmpty().withMessage("El titulo es requerido")
+    .isLength({ min: 1 }).withMessage("El titulo debe tener al menos 1 caracteres"),
+    body(`author`)
+    
+    .notEmpty().withMessage("El autor es requerido")
+    .isLength({ min: 1 }).withMessage("El autor debe tener al menos 1 caracteres"),
+
+    body(`price`)
+    .isFloat().withMessage("El precio es requerido")
+    .notEmpty().withMessage("El precio debe ser numero positivo "),
+
+    body(`description`)
+    .notEmpty().withMessage("La descripcion es requerida")
+    .isLength({ min: 10, max: 500 }).withMessage("La descripcion debe tener al menos 10 caracteres y maximo 500"),
+    
+    body(`genre`)
+    .notEmpty().withMessage("El genero es requerido")
+    .isLength({ min: 1 }).withMessage("El genero debe tener al menos 1 caracteres"),
+
+    body(`publisher`)
+    .notEmpty().withMessage("La editorial es requerida")
+    .isLength({ min: 1 }).withMessage("La editorial debe tener al menos 1 caracteres"),
+
+    body(`stock`)
+    .notEmpty().withMessage("El stock es requerido")
+    .isInt().withMessage("El stock debe ser un numero entero positivo"),
+
+
+
+
+    handleValidationErrorsWhitFiles
+]
+
+//validacion para actualizar producto 
+const validateUpdateProduct = [
+    body(`title`)
+    .optional()
+    .isLength({ min: 1 }).withMessage("El titulo debe tener al menos 1 caracteres"),
+
+    body(`author`)
+    .optional(),
+    
+
+    body(`price`)
+    .optional()
+    .isFloat().withMessage("El precio es requerido")
+    ,
+
+    body(`description`)
+    .optional()
+    .isLength({ min: 10, max: 500 }).withMessage("La descripcion debe tener al menos 10 caracteres y maximo 500"),
+    
+    body(`genre`)
+    .optional()
+    .isLength({ min: 1 }).withMessage("El genero debe tener al menos 1 caracteres"),
+
+    body(`publisher`)
+    .optional()
+    .isLength({ min: 1 }).withMessage("La editorial debe tener al menos 1 caracteres"),
+
+    body(`stock`)
+    .optional()
+    .isInt().withMessage("El stock debe ser un numero entero positivo"),
+
+
+
+
+    handleValidationErrorsWhitFiles
+]
+
 module.exports = {
     validateRegister,
     validateLogin,
@@ -167,5 +247,7 @@ module.exports = {
     validateUpdateRole,
     validateSuperAdmin,
     validateVerifyEmail,
-    validateMongoID
+    validateMongoID,
+    validateProduct,
+    validateUpdateProduct
 };
