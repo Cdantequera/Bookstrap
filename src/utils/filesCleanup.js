@@ -1,50 +1,53 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
+const path = require('path');
 
-//funcion para eliminar archivos
-
+//Eliminar un archivo
 const deleteOneFile = (filePath) => {
     try {
         if(fs.existsSync(filePath)){
             fs.unlinkSync(filePath);
-            console.log(`Archivo ${filePath} eliminado exitosamente`);
+            console.log(`🗑 Archivo eliminado: ${filePath}`);
         }
-    } catch (error) {
-        console.error(`Error al eliminar el archivo ${filePath} : ${error.message}`);
-    }
-};
 
-//eliminar multiples archivos 
+        
+    } catch (error) {
+        console.error(`❌ Error al eliminar archivo ${filePath} : ${error.message}`)
+    }
+}
+
+//Eliminar multiples archivos
 const deleteFiles = (filePaths) => {
     if(!Array.isArray(filePaths)){
-        filePaths = [filePaths];
+        filePaths = [filePaths]
     }
+
     filePaths.forEach(filePath => {
         if(filePath){
-            deleteOneFile(filePath);
+            deleteOneFile(filePath)
         }
     });
 }
 
-
-//Funcion para eliminar archivos subidos por multer (req.file  o req.files)
+//Eliminar archivos subidos por multer (req.file o req.files)
 const cleanUploadsFiles = (req) => {
-    if(req.files){
-        deleteOneFile(req.file.path);
+    if(req.file){
+        deleteOneFile(req.file.path)
     }
-    if(req.file && Array.isArray(req.file)){
-        req.files.forEach(file => deleteOneFile(file.path));
+
+    if(req.files && Array.isArray(req.files)){
+        req.files.forEach(file => deleteOneFile(file.path))
     }
 }
 
-//obtener ruta completa del archivo desde nombre 
-const getCompleteRoute = (filename, type =`user`) => {
-    return path.join(__dirname, `../uploads/${type}/${filename}`);
+//Obtener ruta completa del archivo desde nombre
+const getCompleteRoute = (filename, type) => {
+    return path.join(__dirname, `../../uploads/${type}`, filename)
 }
 
 
 module.exports = {
     deleteOneFile,
     cleanUploadsFiles,
+    getCompleteRoute,
     deleteFiles
-};
+}

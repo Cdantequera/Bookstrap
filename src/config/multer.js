@@ -4,7 +4,6 @@ const fs = require("fs");
 
 
 //configuracion de alamcenamiento para las fotos de perfil
-
 const profileStorage = multer.diskStorage({
     destination: (req, file, cb) => {
         const uploadPath = path.join(__dirname, "../../uploads/profiles");
@@ -22,7 +21,6 @@ const profileStorage = multer.diskStorage({
 
 
 //configuracion de alamcenamiento de las imagenes de los productos
-
 const productStorage = multer.diskStorage({
     destination: (req, file, cb) => {
         const uploadPath = path.join(__dirname, "../../uploads/products");
@@ -37,8 +35,6 @@ const productStorage = multer.diskStorage({
         cb(null, uniqueSuffix);
     }
 });
-
-
 
 //filtros de archivos
 const fileFilter = (req, file, cb) => {
@@ -64,7 +60,7 @@ const uploadProfile = multer({
 
 
 //configuracion par ala subida de las imagene de los libro (1-3 maximo max de 2mb)
-const uploadProduct = multer({
+const uploadProductImages = multer({
     storage: productStorage,
     fileFilter: fileFilter,
     limits: {
@@ -75,4 +71,4 @@ const uploadProduct = multer({
 
 
 //esportar la funcion
-module.exports = { uploadProfile, uploadProduct }
+module.exports = { uploadProfile, uploadProductImages }

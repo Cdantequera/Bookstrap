@@ -1,7 +1,7 @@
 const {body, param, validationResult} = require("express-validator");
 const User = require("../models/User")
 const ROLE_SUPER_ADMIN = "superadmin"; 
-const { deleteOneFile } = require("../utils/filesCleanup");
+const { deleteOneFile, deleteFiles } = require("../utils/filesCleanup");
 const fs = require("fs");
 
 //middlewares para manejar los errores de validacion
