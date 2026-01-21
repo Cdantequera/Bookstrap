@@ -10,12 +10,13 @@ const {
 } = require("../middlewares/validator"); 
 const { uploadProfile } = require("../config/multer");
 const { verifyAuth } = require("../middlewares/auth");
+const { authLimiter } = require("../middlewares/rate.limiter");
 
 const router = express.Router();
 //Endpoint publicos
-router.post("/register", uploadProfile, validateRegister, register);
-router.post("/verify", validateVerifyEmail, verifyEmail);
-router.post("/login", validateLogin, login);
+router.post("/register",authLimiter, uploadProfile, validateRegister, register);
+router.post("/verify",authLimiter, validateVerifyEmail, verifyEmail);
+router.post("/login",authLimiter, validateLogin, login);
 
 //Endpoint privados
 

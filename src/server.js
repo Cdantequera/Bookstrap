@@ -14,6 +14,7 @@ const connectDB = require("./config/database");
 const errorHandler = require("./middlewares/errorHandler");
 const app = express();
 const createSuperAdmin = require("./utils/createSuperAdmin");
+const { globalLimiter, authLimiter } = require("./middlewares/rate.limiter");
 
 // --- CONEXION A LA BASE DE DATOS ---
 connectDB();
@@ -23,6 +24,7 @@ createSuperAdmin();
 
 // MIDDLEWARES
 app.use(morgan("dev"));
+app.use(globalLimiter);
 app.use(express.json());
 app.use(cookieParser());
 
